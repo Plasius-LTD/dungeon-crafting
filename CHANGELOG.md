@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+- **Added**
+  - (placeholder)
+
+- **Changed**
+  - (placeholder)
+
+- **Fixed**
+  - (placeholder)
+
+- **Security**
+  - (placeholder)
+
+## [0.2.8] - 2026-12-06
+
 - Refresh npm dependency lockfile to current supported stable versions (weekly maintenance, 2026-12-06).
 
 - **Added**
@@ -178,3 +192,4 @@ All notable changes to this project will be documented in this file.
 [0.2.5]: https://github.com/Plasius-LTD/dungeon-crafting/releases/tag/v0.2.5
 [0.2.6]: https://github.com/Plasius-LTD/dungeon-crafting/releases/tag/v0.2.6
 [0.2.7]: https://github.com/Plasius-LTD/dungeon-crafting/releases/tag/v0.2.7
+[0.2.8]: https://github.com/Plasius-LTD/dungeon-crafting/releases/tag/v0.2.8
