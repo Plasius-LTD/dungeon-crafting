@@ -8,7 +8,7 @@ All notable changes to this project will be documented in this file.
   - (placeholder)
 
 - **Changed**
-  - (placeholder)
+  - The next pre-1.0 minor release tightens runtime validation of `eligible` in access states and authority boundary responses. Missing and non-boolean values now throw. Both primitive booleans and public type declarations are unchanged.
 
 - **Fixed**
   - (placeholder)

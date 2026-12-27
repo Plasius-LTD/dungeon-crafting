@@ -243,6 +243,13 @@ function freezeReadonlyArray<T>(items: readonly T[]): readonly T[] {
   return Object.freeze([...items]);
 }
 
+function freezeWithEligibility<T extends { readonly eligible: boolean }>(record: T): Readonly<T> {
+  if (typeof record.eligible !== "boolean") {
+    throw new Error("eligible must be a boolean");
+  }
+  return Object.freeze(record);
+}
+
 export function createDungeonCraftingAccessState(
   input: DungeonCraftingAccessState
 ): DungeonCraftingAccessState {
@@ -258,7 +265,7 @@ export function createDungeonCraftingAccessState(
     );
   }
 
-  return Object.freeze({ ...input });
+  return freezeWithEligibility({ ...input });
 }
 
 export function createDungeonAuthorityPrerequisites(
@@ -516,7 +523,7 @@ export function createDungeonAuthorityBoundaryResponse(
     );
   }
 
-  return Object.freeze({
+  return freezeWithEligibility({
     ...input,
     sourceHost: createPortableAuthorityHost(input.sourceHost),
     failurePolicy: createAuthorityFailurePolicy(input.failurePolicy),
