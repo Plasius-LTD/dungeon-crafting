@@ -8,6 +8,20 @@ All notable changes to this project will be documented in this file.
   - (placeholder)
 
 - **Changed**
+  - (placeholder)
+
+- **Fixed**
+  - (placeholder)
+
+- **Security**
+  - (placeholder)
+
+## [0.3.0] - 2026-12-27
+
+- **Added**
+  - (placeholder)
+
+- **Changed**
   - The next pre-1.0 minor release tightens runtime validation of `eligible` in access states and authority boundary responses. Missing and non-boolean values now throw. Both primitive booleans and public type declarations are unchanged.
 
 - **Fixed**
@@ -210,3 +224,4 @@ All notable changes to this project will be documented in this file.
 [0.2.7]: https://github.com/Plasius-LTD/dungeon-crafting/releases/tag/v0.2.7
 [0.2.8]: https://github.com/Plasius-LTD/dungeon-crafting/releases/tag/v0.2.8
 [0.2.9]: https://github.com/Plasius-LTD/dungeon-crafting/releases/tag/v0.2.9
+[0.3.0]: https://github.com/Plasius-LTD/dungeon-crafting/releases/tag/v0.3.0
