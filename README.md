@@ -32,6 +32,21 @@ npm install @plasius/dungeon-crafting
 - portable authority-host descriptors
 - recoverable failure-policy and authority-response contracts
 
+## Eligibility inputs
+
+For the next pre-1.0 minor release, both `createDungeonCraftingAccessState`
+and `createDungeonAuthorityBoundaryResponse` require an explicit primitive
+boolean for `eligible` at runtime. Pass `false` for an ineligible record.
+Missing values, `null`, numbers and strings such as `"false"` throw
+`eligible must be a boolean`. Validate incoming data before calling the
+factory. Both boolean values are preserved on the frozen result.
+
+The host still determines eligibility and the authority outcome. It evaluates
+`isekai.dungeon-crafting.enabled` and the existing privacy control below.
+Keep the current entitlement checks and remote disable path during rollout.
+For a rollback, disable the feature remotely and restore the previous
+validated consumer version before re-enabling it.
+
 ## Player System Handoff
 
 The Player System may surface chaos hotspots, explain readiness, and collect

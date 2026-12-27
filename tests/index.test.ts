@@ -1,6 +1,8 @@
 import {
   DUNGEON_CRAFTING_FEATURE_FLAG_ID,
   DUNGEON_CRAFTING_PRIVACY_SCALE_FEATURE_FLAG_ID,
+  type DungeonAuthorityBoundaryResponse,
+  type DungeonCraftingAccessState,
   createAuthorityFailurePolicy,
   createDungeonAuthorityPrerequisites,
   createDungeonAuthorityBoundaryResponse,
@@ -410,13 +412,13 @@ describe("@plasius/dungeon-crafting", () => {
     ).toThrow("escalationTarget must be a supported authority escalation target");
   });
 
-  it("creates dungeon authority boundary responses", () => {
-    const response = createDungeonAuthorityBoundaryResponse({
+  describe("required eligibility", () => {
+    const access = { divineAuthorityTier: "seat", hotspotSeverity: "major" } as const;
+    const boundary = {
       responseId: "response-1",
       divineAuthorityTier: "near-seat",
       hotspotSeverity: "major",
       outcome: "deferred",
-      eligible: false,
       sourceHost: {
         hostId: "seal-authority",
         runtime: "worker",
@@ -430,10 +432,47 @@ describe("@plasius/dungeon-crafting", () => {
         escalationTarget: "divine-seat",
       },
       observedAt: "2026-05-21T00:00:00.000Z",
+    } as const;
+
+    it.each([true, false])("preserves and freezes eligible=%s", (eligible) => {
+      for (const record of [
+        createDungeonCraftingAccessState({ ...access, eligible }),
+        createDungeonAuthorityBoundaryResponse({ ...boundary, eligible }),
+      ]) {
+        expect(record.eligible).toBe(eligible);
+        expect(Object.isFrozen(record)).toBe(true);
+      }
     });
 
-    expect(response.outcome).toBe("deferred");
-    expect(response.failurePolicy.escalationTarget).toBe("divine-seat");
+    const invalid = [
+      {},
+      ...[undefined, null, 0, 1, "false", "true", {}, []].map((eligible) => ({ eligible })),
+    ];
+
+    it.each(invalid)("rejects malformed access eligibility %#", (fields) => {
+      expect(() =>
+        createDungeonCraftingAccessState(
+          { ...access, ...fields } as DungeonCraftingAccessState
+        )
+      ).toThrow("eligible must be a boolean");
+    });
+
+    it.each(invalid)("rejects malformed response eligibility %#", (fields) => {
+      expect(() =>
+        createDungeonAuthorityBoundaryResponse(
+          { ...boundary, ...fields } as DungeonAuthorityBoundaryResponse
+        )
+      ).toThrow("eligible must be a boolean");
+    });
+
+    it("preserves the response outcome and failure policy", () => {
+      const response = createDungeonAuthorityBoundaryResponse({
+        ...boundary,
+        eligible: false,
+      });
+      expect(response.outcome).toBe("deferred");
+      expect(response.failurePolicy.escalationTarget).toBe("divine-seat");
+    });
   });
 
   it("creates granted authority boundary responses across alternate hosts", () => {
