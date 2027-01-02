@@ -8,6 +8,20 @@ All notable changes to this project will be documented in this file.
   - (placeholder)
 
 - **Changed**
+  - (placeholder)
+
+- **Fixed**
+  - (placeholder)
+
+- **Security**
+  - (placeholder)
+
+## [0.4.0] - 2027-01-02
+
+- **Added**
+  - (placeholder)
+
+- **Changed**
   - Tighten existing dungeon prerequisite and guidance handoff runtime validation for primitive DIS verification, declared seal clearance, authority owner, feature flag, guidance source and readiness; preserve valid states. Return only declared prerequisite, handoff and seal-directive fields to prevent accidental forwarding of private upstream metadata (#54).
 
 - **Fixed**
@@ -225,3 +239,4 @@ All notable changes to this project will be documented in this file.
 [0.2.8]: https://github.com/Plasius-LTD/dungeon-crafting/releases/tag/v0.2.8
 [0.2.9]: https://github.com/Plasius-LTD/dungeon-crafting/releases/tag/v0.2.9
 [0.3.0]: https://github.com/Plasius-LTD/dungeon-crafting/releases/tag/v0.3.0
+[0.4.0]: https://github.com/Plasius-LTD/dungeon-crafting/releases/tag/v0.4.0
