@@ -41,6 +41,17 @@ Missing values, `null`, numbers and strings such as `"false"` throw
 `eligible must be a boolean`. Validate incoming data before calling the
 factory. Both boolean values are preserved on the frozen result.
 
+The next pre-1.0 minor also tightens the existing prerequisite and handoff
+boundaries. `disVerified` must be a primitive boolean; `false` remains valid.
+`sealClearance` must be one of the three already-declared clearances.
+The guidance handoff must use the package's current authority owner and
+feature flag, a declared guidance source, and a declared readiness.
+All supported sources, clearance and readiness values are preserved, including
+blocked/needs-clearance. The prerequisite, guidance handoff and minimal
+seal-directive factory return only their declared fields; undeclared profile
+or private metadata is not read or forwarded. These structural checks neither
+prove DIS ownership nor grant, change or execute a seal permission.
+
 The host still determines eligibility and the authority outcome. It evaluates
 `isekai.dungeon-crafting.enabled` and the existing privacy control below.
 Keep the current entitlement checks and remote disable path during rollout.

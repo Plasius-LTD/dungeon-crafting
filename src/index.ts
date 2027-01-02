@@ -271,31 +271,54 @@ export function createDungeonCraftingAccessState(
 export function createDungeonAuthorityPrerequisites(
   input: DungeonAuthorityPrerequisites
 ): DungeonAuthorityPrerequisites {
-  assertNonEmptyString(input.domainId, "domainId");
+  // Retain only this contract's primitive values; do not forward upstream
+  // profile fields or re-read a value after validation.
+  const record: DungeonAuthorityPrerequisites = {
+    disVerified: input.disVerified,
+    divineAuthorityTier: input.divineAuthorityTier,
+    domainId: input.domainId,
+    domainAlignment: input.domainAlignment,
+    sealClearance: input.sealClearance,
+    hotspotSeverity: input.hotspotSeverity,
+  };
 
-  if (!isDivineAuthorityTier(input.divineAuthorityTier)) {
+  if (typeof record.disVerified !== "boolean") {
+    throw new Error("disVerified must be a boolean");
+  }
+
+  if (
+    record.sealClearance !== "hotspot-watch"
+    && record.sealClearance !== "seal-authority"
+    && record.sealClearance !== "seat-override"
+  ) {
+    throw new Error("sealClearance must be a supported dungeon-crafting seal clearance");
+  }
+
+  assertNonEmptyString(record.domainId, "domainId");
+
+  if (!isDivineAuthorityTier(record.divineAuthorityTier)) {
     throw new Error(
       "divineAuthorityTier must be a supported dungeon-crafting authority tier"
     );
   }
 
-  if (!isDomainAlignmentState(input.domainAlignment)) {
+  if (!isDomainAlignmentState(record.domainAlignment)) {
     throw new Error(
       "domainAlignment must be a supported dungeon-crafting domain alignment state"
     );
   }
 
-  if (!isChaosHotspotSeverity(input.hotspotSeverity)) {
+  if (!isChaosHotspotSeverity(record.hotspotSeverity)) {
     throw new Error(
       "hotspotSeverity must be a supported dungeon-crafting hotspot severity"
     );
   }
 
-  return Object.freeze({ ...input });
+  return Object.freeze(record);
 }
 
-function assertNonEmptyString(value: string, label: string): void {
-  if (value.trim().length === 0) {
+function assertNonEmptyString(value: unknown, label: string): void {
+  if (typeof value !== "string" || value.trim().length === 0) {
     throw new Error(`${label} must be a non-empty string`);
   }
 }
@@ -374,24 +397,31 @@ function assertNonEmptyStringArray(
 export function createDungeonSealDirectiveRecord(
   input: DungeonSealDirectiveRecord
 ): DungeonSealDirectiveRecord {
-  assertNonEmptyString(input.operatorSubjectId, "operatorSubjectId");
-  assertNonEmptyString(input.hotspotId, "hotspotId");
-  assertNonEmptyString(input.updatedAtIso, "updatedAtIso");
-  assertValidUpdatedAtIso(input.updatedAtIso);
+  const record: DungeonSealDirectiveRecord = {
+    operatorSubjectId: input.operatorSubjectId,
+    hotspotId: input.hotspotId,
+    divineAuthorityTier: input.divineAuthorityTier,
+    hotspotSeverity: input.hotspotSeverity,
+    updatedAtIso: input.updatedAtIso,
+  };
+  assertNonEmptyString(record.operatorSubjectId, "operatorSubjectId");
+  assertNonEmptyString(record.hotspotId, "hotspotId");
+  assertNonEmptyString(record.updatedAtIso, "updatedAtIso");
+  assertValidUpdatedAtIso(record.updatedAtIso);
 
-  if (!isDivineAuthorityTier(input.divineAuthorityTier)) {
+  if (!isDivineAuthorityTier(record.divineAuthorityTier)) {
     throw new Error(
       "divineAuthorityTier must be a supported dungeon-crafting authority tier"
     );
   }
 
-  if (!isChaosHotspotSeverity(input.hotspotSeverity)) {
+  if (!isChaosHotspotSeverity(record.hotspotSeverity)) {
     throw new Error(
       "hotspotSeverity must be a supported dungeon-crafting hotspot severity"
     );
   }
 
-  return Object.freeze({ ...input });
+  return Object.freeze(record);
 }
 
 export function createDungeonCraftingThroughputAssumptions(
@@ -474,28 +504,60 @@ export function createAuthorityFailurePolicy(
 export function createDungeonGuidanceHandoff(
   input: DungeonGuidanceHandoff
 ): DungeonGuidanceHandoff {
-  assertNonEmptyString(input.domainId, "domainId");
-  assertNonEmptyString(input.handoffSummary, "handoffSummary");
+  const record: DungeonGuidanceHandoff = {
+    authorityOwner: input.authorityOwner,
+    featureFlagId: input.featureFlagId,
+    guidanceSource: input.guidanceSource,
+    domainId: input.domainId,
+    domainAlignment: input.domainAlignment,
+    readiness: input.readiness,
+    hotspotSeverity: input.hotspotSeverity,
+    requestedAuthorityTier: input.requestedAuthorityTier,
+    handoffSummary: input.handoffSummary,
+  };
 
-  if (!isDomainAlignmentState(input.domainAlignment)) {
+  if (record.authorityOwner !== dungeonCraftingAuthorityBoundary.authorityOwner) {
+    throw new Error("authorityOwner must be dungeon-crafting");
+  }
+
+  if (record.featureFlagId !== dungeonCraftingAuthorityBoundary.featureFlagId) {
+    throw new Error("featureFlagId must match the dungeon-crafting authority boundary");
+  }
+
+  if (!DUNGEON_GUIDANCE_SOURCES.includes(record.guidanceSource)) {
+    throw new Error("guidanceSource must be a supported dungeon-crafting guidance source");
+  }
+
+  if (
+    record.readiness !== "eligible"
+    && record.readiness !== "needs-domain-clearance"
+    && record.readiness !== "blocked"
+  ) {
+    throw new Error("readiness must be a supported dungeon-crafting handoff readiness");
+  }
+
+  assertNonEmptyString(record.domainId, "domainId");
+  assertNonEmptyString(record.handoffSummary, "handoffSummary");
+
+  if (!isDomainAlignmentState(record.domainAlignment)) {
     throw new Error(
       "domainAlignment must be a supported dungeon-crafting domain alignment state"
     );
   }
 
-  if (!isDivineAuthorityTier(input.requestedAuthorityTier)) {
+  if (!isDivineAuthorityTier(record.requestedAuthorityTier)) {
     throw new Error(
       "requestedAuthorityTier must be a supported dungeon-crafting authority tier"
     );
   }
 
-  if (!isChaosHotspotSeverity(input.hotspotSeverity)) {
+  if (!isChaosHotspotSeverity(record.hotspotSeverity)) {
     throw new Error(
       "hotspotSeverity must be a supported dungeon-crafting hotspot severity"
     );
   }
 
-  return Object.freeze({ ...input });
+  return Object.freeze(record);
 }
 
 export function createDungeonAuthorityBoundaryResponse(
