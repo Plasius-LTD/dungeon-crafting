@@ -452,7 +452,7 @@ describe("@plasius/dungeon-crafting", () => {
     it.each(invalid)("rejects malformed access eligibility %#", (fields) => {
       expect(() =>
         createDungeonCraftingAccessState(
-          { ...access, ...fields } as DungeonCraftingAccessState
+          { ...access, ...fields } as unknown as DungeonCraftingAccessState
         )
       ).toThrow("eligible must be a boolean");
     });
@@ -460,7 +460,7 @@ describe("@plasius/dungeon-crafting", () => {
     it.each(invalid)("rejects malformed response eligibility %#", (fields) => {
       expect(() =>
         createDungeonAuthorityBoundaryResponse(
-          { ...boundary, ...fields } as DungeonAuthorityBoundaryResponse
+          { ...boundary, ...fields } as unknown as DungeonAuthorityBoundaryResponse
         )
       ).toThrow("eligible must be a boolean");
     });
@@ -599,5 +599,118 @@ describe("@plasius/dungeon-crafting", () => {
         observedAt: "2026-02-31T00:00:00.000Z",
       })
     ).toThrow("updatedAtIso must be an ISO-8601 timestamp");
+  });
+});
+
+describe("existing dungeon prerequisite and guidance boundary", () => {
+  const prerequisites = {
+    disVerified: true,
+    divineAuthorityTier: "seat",
+    domainId: "fixture-domain",
+    domainAlignment: "aligned",
+    sealClearance: "seal-authority",
+    hotspotSeverity: "major",
+  } as const;
+  const handoff = {
+    authorityOwner: "dungeon-crafting",
+    featureFlagId: DUNGEON_CRAFTING_FEATURE_FLAG_ID,
+    guidanceSource: "player-system",
+    domainId: "fixture-domain",
+    domainAlignment: "aligned",
+    readiness: "eligible",
+    hotspotSeverity: "major",
+    requestedAuthorityTier: "seat",
+    handoffSummary: "Fixture guidance only.",
+  } as const;
+  const directive = {
+    operatorSubjectId: "fixture-subject",
+    hotspotId: "fixture-hotspot",
+    divineAuthorityTier: "seat",
+    hotspotSeverity: "major",
+    updatedAtIso: "2026-05-20T00:00:00.000Z",
+  } as const;
+
+  it.each([undefined, null, 0, 1, "false", "true", {}, []])(
+    "rejects invalid DIS evidence %# without coercion",
+    (disVerified) => {
+      expect(() => createDungeonAuthorityPrerequisites(
+        { ...prerequisites, disVerified } as unknown as Parameters<typeof createDungeonAuthorityPrerequisites>[0]
+      )).toThrow("disVerified must be a boolean");
+    }
+  );
+
+  it("preserves explicit false and every declared seal clearance", () => {
+    for (const sealClearance of ["hotspot-watch", "seal-authority", "seat-override"] as const) {
+      const record = createDungeonAuthorityPrerequisites({ ...prerequisites, disVerified: false, sealClearance });
+      expect(record).toEqual({ ...prerequisites, disVerified: false, sealClearance });
+      expect(Object.isFrozen(record)).toBe(true);
+    }
+  });
+
+  it.each([undefined, null, "", "unlimited", true, 1, {}])(
+    "rejects unknown sealing clearance %#",
+    (sealClearance) => {
+      expect(() => createDungeonAuthorityPrerequisites(
+        { ...prerequisites, sealClearance } as unknown as Parameters<typeof createDungeonAuthorityPrerequisites>[0]
+      )).toThrow("sealClearance must be a supported dungeon-crafting seal clearance");
+    }
+  );
+
+  it.each([
+    [{ authorityOwner: "player-system" }, "authorityOwner"],
+    [{ authorityOwner: undefined }, "authorityOwner"],
+    [{ featureFlagId: "harmony.unreviewed.enabled" }, "featureFlagId"],
+    [{ featureFlagId: true }, "featureFlagId"],
+    [{ guidanceSource: "caller" }, "guidanceSource"],
+    [{ guidanceSource: undefined }, "guidanceSource"],
+    [{ readiness: "granted" }, "readiness"],
+    [{ readiness: false }, "readiness"],
+  ] as const)("rejects malformed handoff metadata %#", (fields, name) => {
+    expect(() => createDungeonGuidanceHandoff(
+      { ...handoff, ...fields } as unknown as Parameters<typeof createDungeonGuidanceHandoff>[0]
+    )).toThrow(name);
+  });
+
+  it("retains every declared guide and readiness, without granting world authority", () => {
+    for (const guidanceSource of dungeonCraftingAuthorityBoundary.guidanceSources) {
+      for (const readiness of ["eligible", "needs-domain-clearance", "blocked"] as const) {
+        const record = createDungeonGuidanceHandoff({ ...handoff, guidanceSource, readiness });
+        expect(record).toEqual({ ...handoff, guidanceSource, readiness });
+        expect(record.authorityOwner).toBe("dungeon-crafting");
+        expect(Object.isFrozen(record)).toBe(true);
+      }
+    }
+  });
+
+  it("strips undeclared private fields from prerequisite, guidance and minimized sealing records", () => {
+    // Extra fields may be supplied by a structurally typed upstream object;
+    // the public projection should not read or forward them.
+    const extra = { get privateProfile() { throw Error("Unexpected private field read"); } };
+    const withExtra = <T extends object>(value: T): T => Object.defineProperty(
+      { ...value }, "privateProfile", Object.getOwnPropertyDescriptor(extra, "privateProfile")!
+    );
+    for (const [record, expected] of [
+      [createDungeonAuthorityPrerequisites(withExtra(prerequisites)), prerequisites],
+      [createDungeonGuidanceHandoff(withExtra(handoff)), handoff],
+      [createDungeonSealDirectiveRecord(withExtra(directive)), directive],
+    ] as const) {
+      expect(record).toEqual(expected);
+      expect(Object.isFrozen(record)).toBe(true);
+      expect(Object.hasOwn(record, "privateProfile")).toBe(false);
+    }
+    expect(createDungeonSealDirectiveRecord({ ...directive, ...{ privateProfile: "fixture-secret" } })).toEqual(directive);
+  });
+
+  it("reads validated fields once instead of re-reading mutable accessors", () => {
+    let calls = 0;
+    const input = {
+      ...prerequisites,
+      get domainAlignment(): typeof prerequisites.domainAlignment {
+        return ++calls === 1 ? "aligned" : ("forged" as never);
+      },
+    };
+    const result = createDungeonAuthorityPrerequisites(input);
+    expect(result.domainAlignment).toBe("aligned");
+    expect(calls).toBe(1);
   });
 });

@@ -8,7 +8,7 @@ All notable changes to this project will be documented in this file.
   - (placeholder)
 
 - **Changed**
-  - (placeholder)
+  - Tighten existing dungeon prerequisite and guidance handoff runtime validation for primitive DIS verification, declared seal clearance, authority owner, feature flag, guidance source and readiness; preserve valid states. Return only declared prerequisite, handoff and seal-directive fields to prevent accidental forwarding of private upstream metadata (#54).
 
 - **Fixed**
   - (placeholder)
