@@ -714,3 +714,44 @@ describe("existing dungeon prerequisite and guidance boundary", () => {
     expect(calls).toBe(1);
   });
 });
+
+describe("rejection at the copied dungeon boundary", () => {
+  const prerequisites = {
+    disVerified: true,
+    divineAuthorityTier: "seat",
+    domainId: "fixture-domain",
+    domainAlignment: "aligned",
+    sealClearance: "seal-authority",
+    hotspotSeverity: "major",
+  } as const;
+  const handoff = {
+    authorityOwner: "dungeon-crafting",
+    featureFlagId: DUNGEON_CRAFTING_FEATURE_FLAG_ID,
+    guidanceSource: "player-system",
+    domainId: "fixture-domain",
+    domainAlignment: "aligned",
+    readiness: "eligible",
+    hotspotSeverity: "major",
+    requestedAuthorityTier: "seat",
+    handoffSummary: "Fixture guidance only.",
+  } as const;
+
+  it.each([
+    [{ divineAuthorityTier: "unbounded" }, "divineAuthorityTier"],
+    [{ hotspotSeverity: "unbounded" }, "hotspotSeverity"],
+  ] as const)("rejects malformed projected prerequisite %# without forwarding it", (fields, label) => {
+    expect(() => createDungeonAuthorityPrerequisites(
+      { ...prerequisites, ...fields } as unknown as Parameters<typeof createDungeonAuthorityPrerequisites>[0]
+    )).toThrow(label + " must be a supported dungeon-crafting");
+  });
+
+  it.each([
+    [{ domainAlignment: "unbounded" }, "domainAlignment"],
+    [{ requestedAuthorityTier: "unbounded" }, "requestedAuthorityTier"],
+    [{ hotspotSeverity: "unbounded" }, "hotspotSeverity"],
+  ] as const)("rejects malformed projected guidance %# without granting authority", (fields, label) => {
+    expect(() => createDungeonGuidanceHandoff(
+      { ...handoff, ...fields } as unknown as Parameters<typeof createDungeonGuidanceHandoff>[0]
+    )).toThrow(label + " must be a supported dungeon-crafting");
+  });
+});
